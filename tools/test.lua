@@ -1,0 +1,54 @@
+-- texlua tools/test.lua (from the repo root)
+dofile("tools/mockwow.lua")
+local ns = {}
+for _, f in ipairs({ "Core", "Marks", "Splash", "Options" }) do assert(loadfile("GramMarks/" .. f .. ".lua"))("GramMarks", ns) end
+local fails = 0
+local function check(c, w) if c then print("PASS " .. w) else fails = fails + 1; print("FAIL " .. w) end end
+
+Fire("ADDON_LOADED", "GramMarks")
+Fire("PLAYER_LOGIN")
+check(BINDINGS["SHIFT-BUTTON3"] and BINDINGS["SHIFT-BUTTON3"].button == "GramMarksButton", "Shift + Middle marks")
+check(BINDINGS["CTRL-SHIFT-BUTTON3"] and BINDINGS["CTRL-SHIFT-BUTTON3"].button == "GramMarksClear", "Ctrl + Shift + Middle clears")
+local b = _G.GramMarksButton
+check(b._attrs.type == "raidtarget" and b._attrs.unit == "mouseover", "button marks your mouseover")
+check(_G.GramMarksSplash and _G.GramMarksSplash:IsShown(), "splash shows on login")
+print("  splash: " .. tostring(_G.GramMarksSplash.mark._text) .. " / " .. tostring(_G.GramMarksSplash.clear._text))
+
+-- run the secure snippet the way the game would (plain Lua here)
+local function Press()
+    local env = setmetatable({ self = b, UnitExists = function() return UnitExistsMouseover end }, { __index = _G })
+    local fn = assert(load(WRAPS[b], "snippet", "t", env))
+    if fn() ~= false then return b._attrs.marker end
+end
+local got = {}
+for i = 1, 9 do got[i] = Press() end
+check(got[1] == 8 and got[2] == 7 and got[8] == 1 and got[9] == 8, "cycles Skull, Cross ... Star, then Skull again: " .. table.concat(got, ","))
+UnitExistsMouseover = false
+check(Press() == nil, "nothing happens with no mob under the mouse")
+UnitExistsMouseover = true
+
+-- skip Moon and Star
+ns.db.use[5] = false; ns.db.use[1] = false
+ns.Set("use", ns.db.use)
+got = {}
+for i = 1, 7 do got[i] = Press() end
+check(got[1] == 8 and got[4] == 4 and got[6] == 2 and got[7] == 8, "skipped marks are left out: " .. table.concat(got, ","))
+
+-- change key in combat: waits until combat ends
+combat = true
+local ok, err = pcall(ns.Set, "button", "BUTTON4")
+check(ok, "changing the key in combat doesn't error " .. tostring(err))
+combat = false
+Fire("PLAYER_REGEN_ENABLED")
+check(BINDINGS["SHIFT-BUTTON4"] and not BINDINGS["SHIFT-BUTTON3"], "new key applied after combat")
+ns.Set("modifier", "CTRL")
+check(BINDINGS["CTRL-BUTTON4"] and BINDINGS["ALT-CTRL-BUTTON4"], "Ctrl as the key: clear becomes Alt + Ctrl")
+
+-- after combat the cycle starts over
+Press(); Press()
+Fire("PLAYER_REGEN_ENABLED")
+check(Press() == 8, "starts over at Skull after combat")
+
+SlashCmdList.GRAMMARKS("")
+check(_G.GramMarksPanel and _G.GramMarksPanel:IsShown(), "/gm opens settings")
+print(fails == 0 and "ALL PASSED" or (fails .. " FAILED"))
