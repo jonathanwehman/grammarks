@@ -10,15 +10,20 @@ Fire("PLAYER_LOGIN")
 check(BINDINGS["SHIFT-BUTTON3"] and BINDINGS["SHIFT-BUTTON3"].button == "GramMarksButton", "Shift + Middle marks")
 check(BINDINGS["CTRL-SHIFT-BUTTON3"] and BINDINGS["CTRL-SHIFT-BUTTON3"].button == "GramMarksClear", "Ctrl + Shift + Middle clears")
 local b = _G.GramMarksButton
-check(b._attrs.type == "raidtarget" and b._attrs.unit == "mouseover", "button marks your mouseover")
+check(b._attrs.type == "macro" and b._attrs.macrotext:find("@mouseover"), "button marks your mouseover with /tm")
 check(_G.GramMarksSplash and _G.GramMarksSplash:IsShown(), "splash shows on login")
 print("  splash: " .. tostring(_G.GramMarksSplash.mark._text) .. " / " .. tostring(_G.GramMarksSplash.clear._text))
 
 -- run the secure snippet the way the game would (plain Lua here)
 local function Press()
-    local env = setmetatable({ self = b, UnitExists = function() return UnitExistsMouseover end }, { __index = _G })
-    local fn = assert(load(WRAPS[b], "snippet", "t", env))
-    if fn() ~= false then return b._attrs.marker end
+    -- a press sends a down click then an up click; only the down one moves the cycle
+    local function run(down)
+        local env = setmetatable({ self = b, down = down, UnitExists = function() return UnitExistsMouseover end }, { __index = _G })
+        return assert(load(WRAPS[b], "snippet", "t", env))()
+    end
+    local r = run(true)
+    run(false)
+    if r ~= false then return tonumber(b._attrs.macrotext:match("(%d+)$")) end
 end
 local got = {}
 for i = 1, 9 do got[i] = Press() end

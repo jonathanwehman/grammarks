@@ -39,6 +39,7 @@ local function LoadOrder()
     markBtn:SetAttribute("gm-count", n)
     markBtn:SetAttribute("gm-index", 0)
     markBtn:SetAttribute("marker", markBtn:GetAttribute("gm-order-1"))
+    markBtn:SetAttribute("macrotext", "/tm [@mouseover,exists] " .. markBtn:GetAttribute("gm-order-1"))
     return true
 end
 
@@ -54,26 +55,29 @@ end
 function ns.BuildMarker()
     owner = CreateFrame("Frame", "GramMarksOwner", UIParent)
 
+    -- marks with the game's own /tm (target marker) command, like a macro would
     markBtn = CreateFrame("Button", "GramMarksButton", UIParent, "SecureActionButtonTemplate, SecureHandlerBaseTemplate")
-    markBtn:RegisterForClicks("AnyDown")
-    markBtn:SetAttribute("type", "raidtarget")
-    markBtn:SetAttribute("action", "set")
-    markBtn:SetAttribute("unit", "mouseover")
-    -- runs in the game's secure sandbox before every press: pick the next mark in the cycle
+    markBtn:RegisterForClicks("AnyUp", "AnyDown")
+    markBtn:SetAttribute("type", "macro")
+    markBtn:SetAttribute("macrotext", "/tm [@mouseover,exists] 8")
+    -- runs in the game's secure sandbox on every click: on the press, pick the next mark.
+    -- The game fires the macro once (on press or release, depending on your key setting).
     SecureHandlerWrapScript(markBtn, "OnClick", markBtn, [[
+        if not down then return end
         if not UnitExists("mouseover") then return false end
         local n = self:GetAttribute("gm-count") or 1
         local i = (self:GetAttribute("gm-index") or 0) + 1
         if i > n then i = 1 end
         self:SetAttribute("gm-index", i)
-        self:SetAttribute("marker", self:GetAttribute("gm-order-" .. i))
+        local mark = self:GetAttribute("gm-order-" .. i) or 8
+        self:SetAttribute("marker", mark)
+        self:SetAttribute("macrotext", "/tm [@mouseover,exists] " .. mark)
     ]])
 
     clearBtn = CreateFrame("Button", "GramMarksClear", UIParent, "SecureActionButtonTemplate")
-    clearBtn:RegisterForClicks("AnyDown")
-    clearBtn:SetAttribute("type", "raidtarget")
-    clearBtn:SetAttribute("action", "clear")
-    clearBtn:SetAttribute("unit", "mouseover")
+    clearBtn:RegisterForClicks("AnyUp", "AnyDown")
+    clearBtn:SetAttribute("type", "macro")
+    clearBtn:SetAttribute("macrotext", "/tm [@mouseover,exists] 0")
 
     -- settings changes made in combat wait until it ends
     local ev = CreateFrame("Frame")

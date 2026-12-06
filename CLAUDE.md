@@ -2,7 +2,7 @@
 
 Jonathan is not technical: keep reports short and plain. Same family as Gram Frames, Gram Combat, Gram Trinkets and Gram Power: same look (dark grey, thin black borders, Expressway, pink ff4fa3). He wants this one minimal and lightweight. The settings kit in `GramMarks/Options.lua` is copied from Gram Trinkets.
 
-Marking is protected on the modern client: it goes through the secure button `GramMarksButton` (type "raidtarget", unit "mouseover"), bound with SetOverrideBindingClick. The cycle runs in a SecureHandlerWrapScript snippet so it works in combat. Bindings and attributes can only change out of combat (`ns.pending`).
+Marking is protected on the modern client: it goes through the secure button `GramMarksButton` (type "macro", macrotext "/tm [@mouseover,exists] N"; registered for AnyUp+AnyDown, the snippet only advances on down), bound with SetOverrideBindingClick. The cycle runs in a SecureHandlerWrapScript snippet so it works in combat. Bindings and attributes can only change out of combat (`ns.pending`).
 
 ## Test before every push
 `texlua tools/test.lua` from the repo root. It must say ALL PASSED.
