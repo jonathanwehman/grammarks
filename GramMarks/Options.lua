@@ -337,7 +337,7 @@ end
 
 local function Build()
     local f = CreateFrame("Frame", "GramMarksPanel", UIParent)
-    f:SetSize(820, 330)
+    f:SetSize(820, 290)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:SetToplevel(true)

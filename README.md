@@ -1,6 +1,6 @@
 # Gram Marks
 
-**Version 1.0.0** · WoW Forever (Interface 16001)
+**Version 1.0.1** · WoW Forever (Interface 16001)
 
 Raid marking with one mouse button, in the Gram look. Tiny and lightweight: no bars, nothing on screen while you play.
 
