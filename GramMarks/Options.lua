@@ -389,6 +389,7 @@ local function Build()
     Cell(2, 1, "Marks", nil, { MarkPicker(content) })
     Cell(2, 2, "Start Over After Combat", nil, { Bool("resetAfterCombat") })
     Cell(3, 1, "Show Card On Login", nil, { Bool("splash") })
+    Cell(3, 2, "When You Click", nil, { Pick("mode", { { "wheel", "Wheel: pick a mark" }, { "cycle", "Next mark each click" } }, 180) })
     EndSection(bg, 3)
 
     local function Btn(text, w, onClick)
@@ -418,7 +419,7 @@ end
 function ns.RefreshOptions()
     if not panel then return end
     for _, w in ipairs(refreshers) do if w.Refresh then w:Refresh() end end
-    panel.hint:SetText("Mark: |cffff4fa3" .. ns.KeyText() .. "|r   ·   Clear: " .. ns.KeyText(true))
+    panel.hint:SetText((ns.db.mode == "wheel" and "Pick a mark: " or "Mark: ") .. "|cffff4fa3" .. ns.KeyText() .. "|r   ·   Clear: " .. ns.KeyText(true))
 end
 
 function ns.OpenOptions()

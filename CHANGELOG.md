@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+- Mark wheel: Shift + Middle-click a mob and a ring of the 8 marks pops up at your mouse (Clear underneath). Click one. Works in combat.
+- The old one-click-next-mark way is still there: Settings, "When You Click".
+
 ## 1.0.2
 - Fixed marking not working: it now uses the game's own /tm marker command and works whether your keys act on press or on release.
 

@@ -1,11 +1,12 @@
 # Gram Marks
 
-**Version 1.0.2** · WoW Forever (Interface 16001)
+**Version 1.1.0** · WoW Forever (Interface 16001)
 
 Raid marking with one mouse button, in the Gram look. Tiny and lightweight: no bars, nothing on screen while you play.
 
 ## How it works
-- **Hover a mob, Shift + Middle-click:** it gets the next mark. Skull, Cross, Square, Moon, Triangle, Diamond, Circle, Star, then back to Skull.
+- **Hover a mob, Shift + Middle-click:** a ring of the 8 marks pops up at your mouse. Click the one you want (Clear sits underneath). It targets the mob to do this.
+- Prefer one click = next mark (Skull, Cross, Square ...)? Pick "Next mark each click" in settings.
 - **Ctrl + Shift + Middle-click:** clears the mark on what you're hovering.
 - **Works in combat.**
 - After each fight it starts over at Skull (you can turn that off).

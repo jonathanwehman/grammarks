@@ -10,7 +10,22 @@ Fire("PLAYER_LOGIN")
 check(BINDINGS["SHIFT-BUTTON3"] and BINDINGS["SHIFT-BUTTON3"].button == "GramMarksButton", "Shift + Middle marks")
 check(BINDINGS["CTRL-SHIFT-BUTTON3"] and BINDINGS["CTRL-SHIFT-BUTTON3"].button == "GramMarksClear", "Ctrl + Shift + Middle clears")
 local b = _G.GramMarksButton
-check(b._attrs.type == "macro" and b._attrs.macrotext:find("@mouseover"), "button marks your mouseover with /tm")
+check(b._attrs.type == "macro" and b._attrs.macrotext == "/target [@mouseover,exists]", "wheel mode: press targets the mob")
+-- press: the wheel pops up at the mouse
+do
+    local env = setmetatable({ self = b, down = true, UnitExists = function() return true end }, { __index = _G })
+    local r = assert(load(WRAPS[b], "snippet", "t", env))()
+    local w = _G.GramMarksWheel
+    check(r ~= false and w:IsShown() and w._point[2] == "$cursor", "wheel opens at the mouse")
+    local skull = _G.GramMarksWheel8
+    check(skull._attrs.macrotext == "/tm [@target] 8", "Skull button marks your target")
+    local env2 = setmetatable({ self = skull }, { __index = _G })
+    assert(load(POSTS[skull], "post", "t", env2))()
+    check(not w:IsShown(), "wheel closes after you pick")
+    check(_G.GramMarksWheelClear._attrs.macrotext == "/tm [@target] 0", "Clear button")
+end
+ns.Set("mode", "cycle")
+check(b._attrs.macrotext:find("/tm %[@mouseover,exists%] 8"), "cycle mode: marks your mouseover with /tm")
 check(_G.GramMarksSplash and _G.GramMarksSplash:IsShown(), "splash shows on login")
 print("  splash: " .. tostring(_G.GramMarksSplash.mark._text) .. " / " .. tostring(_G.GramMarksSplash.clear._text))
 

@@ -50,7 +50,7 @@ end
 
 function ns.ShowSplash()
     if not card then Build() end
-    card.mark:SetText("|cffff4fa3" .. ns.KeyText() .. "|r a mob to mark it")
+    card.mark:SetText("|cffff4fa3" .. ns.KeyText() .. "|r a mob" .. (ns.db.mode == "wheel" and ": pick a mark" or " to mark it"))
     card.clear:SetText(ns.KeyText(true) .. " clears  ·  /gm")
     local n = 0
     for _, mark in ipairs(ns.db.order) do

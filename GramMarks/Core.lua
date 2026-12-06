@@ -1,6 +1,6 @@
 -- Gram Marks: settings, fonts and the shared flat style (same look as the other Gram addons).
 local ADDON, ns = ...
-ns.version = "1.0.2"
+ns.version = "1.1.0"
 
 ns.FLAT = "Interface\\Buttons\\WHITE8X8"
 ns.ACCENT = { 1, 0.31, 0.64 }        -- ff4fa3
@@ -11,6 +11,7 @@ ns.MUTED = { 0.62, 0.62, 0.66 }
 ns.MARKS = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" }
 
 ns.defaults = {
+    mode = "wheel",            -- "wheel" (pick from a ring) or "cycle" (next mark each press)
     modifier = "SHIFT",        -- SHIFT, CTRL, ALT or NONE
     button = "BUTTON3",        -- BUTTON3 middle, BUTTON4, BUTTON5
     order = { 8, 7, 6, 5, 4, 3, 2, 1 },  -- Skull first, then Cross, Square ...

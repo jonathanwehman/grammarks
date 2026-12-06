@@ -58,6 +58,9 @@ function methods:GetVerticalScroll() return 0 end
 function methods:GetObjectType() return self._kind end
 function methods:SetAlpha(a) self._alpha = a end
 function methods:GetName() return self._name end
+function methods:GetFrameRef(n) return self._attrs["frameref-" .. n] end
+function methods:GetParent() return self._parent end
+function methods:SetPoint(...) self._point = { ... } end
 frameMT.__index = function(t, k)
     if methods[k] then return methods[k] end
     return function() end -- every other widget method: no-op
@@ -155,6 +158,8 @@ function SetOverrideBindingClick(owner, prio, key, btn, mb)
     if combat then error("binding in combat") end
     BINDINGS[key] = { owner = owner, button = btn }
 end
-function SecureHandlerWrapScript(f, script, header, pre) WRAPS[f] = pre end
+POSTS = {}
+function SecureHandlerWrapScript(f, script, header, pre, post) WRAPS[f] = pre; POSTS[f] = post end
+function SecureHandlerSetFrameRef(f, name, ref) f._attrs["frameref-" .. name] = ref end
 function SetRaidTargetIconTexture() end
 UnitExistsMouseover = true

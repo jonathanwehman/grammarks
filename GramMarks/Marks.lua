@@ -1,9 +1,10 @@
--- Gram Marks: hover a mob, press your button, it gets the next raid mark.
+-- Gram Marks: hover a mob, press your button. Wheel mode: a ring of marks pops up at
+-- your mouse, click one. Cycle mode: the mob gets the next mark each press.
 -- Raid marking is a protected action on the modern client, so this uses a secure
 -- button bound to your mouse key. It works in combat too.
 local _, ns = ...
 
-local markBtn, clearBtn, owner
+local markBtn, clearBtn, owner, wheel
 
 -- WoW wants modifiers in the order ALT-CTRL-SHIFT-
 local function KeyString(mods, button)
@@ -39,7 +40,16 @@ local function LoadOrder()
     markBtn:SetAttribute("gm-count", n)
     markBtn:SetAttribute("gm-index", 0)
     markBtn:SetAttribute("marker", markBtn:GetAttribute("gm-order-1"))
-    markBtn:SetAttribute("macrotext", "/tm [@mouseover,exists] " .. markBtn:GetAttribute("gm-order-1"))
+    markBtn:SetAttribute("gm-mode", ns.db.mode)
+    if ns.db.mode == "wheel" then
+        -- the press targets the mob; the wheel buttons then mark your target
+        markBtn:SetAttribute("macrotext", "/target [@mouseover,exists]")
+    else
+        markBtn:SetAttribute("macrotext", "/tm [@mouseover,exists] " .. markBtn:GetAttribute("gm-order-1"))
+    end
+    if wheel then
+        for _, b in ipairs(wheel.btns) do b:SetShown(ns.db.use[b.mark] and true or false) end
+    end
     return true
 end
 
@@ -65,6 +75,15 @@ function ns.BuildMarker()
     SecureHandlerWrapScript(markBtn, "OnClick", markBtn, [[
         if not down then return end
         if not UnitExists("mouseover") then return false end
+        if self:GetAttribute("gm-mode") == "wheel" then
+            local w = self:GetFrameRef("wheel")
+            w:ClearAllPoints()
+            w:SetPoint("CENTER", "$cursor")
+            w:Show()
+            w:RegisterAutoHide(1.2)
+            w:AddToAutoHide(self:GetFrameRef("clear"))
+            return
+        end
         local n = self:GetAttribute("gm-count") or 1
         local i = (self:GetAttribute("gm-index") or 0) + 1
         if i > n then i = 1 end
@@ -78,6 +97,50 @@ function ns.BuildMarker()
     clearBtn:RegisterForClicks("AnyUp", "AnyDown")
     clearBtn:SetAttribute("type", "macro")
     clearBtn:SetAttribute("macrotext", "/tm [@mouseover,exists] 0")
+
+    -- the wheel: 8 marks in a ring around your mouse (the middle stays empty so the
+    -- press still lands on the mob), clear underneath. Secure, so it works in combat.
+    wheel = CreateFrame("Frame", "GramMarksWheel", UIParent, "SecureHandlerBaseTemplate")
+    wheel:SetSize(132, 132)
+    wheel:SetFrameStrata("DIALOG")
+    wheel:SetClampedToScreen(true)
+    wheel:Hide()
+    local ring = wheel:CreateTexture(nil, "BACKGROUND")
+    ring:SetTexture("Interface\\AddOns\\GramMarks\\Media\\circle")
+    ring:SetAllPoints()
+    ring:SetVertexColor(0.07, 0.075, 0.085, 0.55)
+    local function WheelButton(name, macro, label)
+        local b = CreateFrame("Button", name, wheel, "SecureActionButtonTemplate, SecureHandlerBaseTemplate")
+        b:SetSize(30, 30)
+        b:RegisterForClicks("AnyUp")
+        b:SetAttribute("type", "macro")
+        b:SetAttribute("macrotext", macro)
+        ns.Fill(b, { 0.085, 0.088, 0.096 }, 0.95)
+        ns.Border(b, { 0, 0, 0 }, 1)
+        b:SetScript("OnEnter", function(self) self:SetBorderColor(ns.ACCENT[1], ns.ACCENT[2], ns.ACCENT[3], 1) end)
+        b:SetScript("OnLeave", function(self) self:SetBorderColor(0, 0, 0, 1) end)
+        SecureHandlerWrapScript(b, "OnClick", b, "return nil, true", [[ self:GetParent():Hide() ]])
+        return b
+    end
+    wheel.btns = {}
+    local ringOrder = { 8, 7, 6, 5, 4, 3, 2, 1 }   -- Skull at the top, clockwise
+    for i, mark in ipairs(ringOrder) do
+        local b = WheelButton("GramMarksWheel" .. mark, "/tm [@target] " .. mark)
+        local a = math.rad(90 - (i - 1) * 45)
+        b:SetPoint("CENTER", wheel, "CENTER", math.cos(a) * 48, math.sin(a) * 48)
+        b.icon = b:CreateTexture(nil, "ARTWORK")
+        b.icon:SetSize(20, 20); b.icon:SetPoint("CENTER")
+        ns.MarkIcon(b.icon, mark)
+        b.mark = mark
+        wheel.btns[i] = b
+    end
+    local clear = WheelButton("GramMarksWheelClear", "/tm [@target] 0")
+    clear:SetSize(52, 20)
+    clear:SetPoint("TOP", wheel, "BOTTOM", 0, -2)
+    local cl = ns.Label(clear, 11, ns.MUTED, "Clear")
+    cl:SetPoint("CENTER")
+    SecureHandlerSetFrameRef(markBtn, "wheel", wheel)
+    SecureHandlerSetFrameRef(markBtn, "clear", clear)
 
     -- settings changes made in combat wait until it ends
     local ev = CreateFrame("Frame")
