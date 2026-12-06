@@ -11,4 +11,4 @@ Marking is protected on the modern client: it goes through the secure button `Gr
 1. Bump `## Version:` in `GramMarks/GramMarks.toc`, `ns.version` in `GramMarks/Core.lua`, the `Version` line in `README.md`. Add a `CHANGELOG.md` entry.
 2. Rebuild the zip: `rm -f GramMarks.zip && zip -qr GramMarks.zip GramMarks -x '*.ttf' '*.otf' '*Expressway*'`.
 3. Commit as `Jon <jonathan.wehman@gmail.com>`, push to main, check the live zip.
-4. Upload the new file to CurseForge.
+4. Upload the new file to CurseForge (project 1856465, created Dec 2026, category Combat; no upload workflow yet).
