@@ -1,7 +1,7 @@
 -- texlua tools/test.lua (from the repo root)
 dofile("tools/mockwow.lua")
 local ns = {}
-for _, f in ipairs({ "Core", "Marks", "Splash", "Options" }) do assert(loadfile("GramMarks/" .. f .. ".lua"))("GramMarks", ns) end
+for _, f in ipairs({ "Core", "Marks", "Splash", "Credit", "Options" }) do assert(loadfile("GramMarks/" .. f .. ".lua"))("GramMarks", ns) end
 local fails = 0
 local function check(c, w) if c then print("PASS " .. w) else fails = fails + 1; print("FAIL " .. w) end end
 
@@ -71,4 +71,9 @@ check(Press() == 8, "starts over at Skull after combat")
 
 SlashCmdList.GRAMMARKS("")
 check(_G.GramMarksPanel and _G.GramMarksPanel:IsShown(), "/gm opens settings")
+local cowBtn
+for _, f in ipairs(FRAMES) do if type(rawget(f, "label")) == "table" and f.label._text and f.label._text:find("CowClassic") then cowBtn = f end end
+check(cowBtn ~= nil, "settings show the CowClassic credit")
+Click(cowBtn)
+check(_G.GramCowLink and _G.GramCowLink:IsShown(), "clicking it opens his Twitch link to copy")
 print(fails == 0 and "ALL PASSED" or (fails .. " FAILED"))

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- Settings menu now credits **CowClassic** (influenced by his UI and addons). Click the line to get his Twitch link (twitch.tv/cowclassic) to copy.
+
 ## 1.1.0
 - Mark wheel: Shift + Middle-click a mob and a ring of the 8 marks pops up at your mouse (Clear underneath). Click one. Works in combat.
 - The old one-click-next-mark way is still there: Settings, "When You Click".

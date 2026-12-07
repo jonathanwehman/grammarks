@@ -2,7 +2,7 @@
 ## Title: |cffff4fa3Gram|r Marks
 ## Notes: Hover a mob, Shift + Middle-click: next raid mark. Works in combat. /gm
 ## Author: Jon (Grahamaton)
-## Version: 1.1.0
+## Version: 1.1.1
 ## IconTexture: Interface\AddOns\GramMarks\Media\icon
 ## Category: Combat
 ## X-Category: Combat
@@ -12,4 +12,5 @@
 Core.lua
 Marks.lua
 Splash.lua
+Credit.lua
 Options.lua
