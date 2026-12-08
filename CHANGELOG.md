@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.3
+- Fixed: clicking a mark on the wheel gave a Lua error (seen in BugSack) and no mark. Marks go on now.
+
 ## 1.1.2
 - Fixed: clicking a mark on the wheel did nothing. Wheel buttons now work whether your game acts on the press or the release.
 

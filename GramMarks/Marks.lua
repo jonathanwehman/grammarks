@@ -122,8 +122,8 @@ function ns.BuildMarker()
         b:SetScript("OnEnter", function(self) self:SetBorderColor(ns.ACCENT[1], ns.ACCENT[2], ns.ACCENT[3], 1) end)
         b:SetScript("OnLeave", function(self) self:SetBorderColor(0, 0, 0, 1) end)
         -- close the wheel on the release, after the mark has gone on
+        -- (the game hands this bit self, message, button, down by name)
         SecureHandlerWrapScript(b, "OnClick", b, "return nil, true", [[
-            local message, button, down = ...
             if not down then self:GetParent():Hide() end
         ]])
         return b

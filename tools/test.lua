@@ -6,6 +6,12 @@ local fails = 0
 local function check(c, w) if c then print("PASS " .. w) else fails = fails + 1; print("FAIL " .. w) end end
 
 Fire("ADDON_LOADED", "GramMarks")
+-- the game's secure snippets can't use "...": catch that here
+local function NoVarargs()
+    for f, code in pairs(WRAPS) do if code and code:find("%.%.%.") then return false end end
+    for f, code in pairs(POSTS) do if code and code:find("%.%.%.") then return false end end
+    return true
+end
 Fire("PLAYER_LOGIN")
 check(BINDINGS["SHIFT-BUTTON3"] and BINDINGS["SHIFT-BUTTON3"].button == "GramMarksButton", "Shift + Middle marks")
 check(BINDINGS["CTRL-SHIFT-BUTTON3"] and BINDINGS["CTRL-SHIFT-BUTTON3"].button == "GramMarksClear", "Ctrl + Shift + Middle clears")
@@ -20,16 +26,20 @@ do
     local skull = _G.GramMarksWheel8
     check(skull._attrs.macrotext == "/tm [@target] 8", "Skull button marks your target")
     check(skull._clicks and skull._clicks.AnyDown and skull._clicks.AnyUp, "wheel buttons listen to press and release")
-    local env2 = setmetatable({ self = skull }, { __index = _G })
-    assert(load(POSTS[skull], "post", "t", env2))(nil, "LeftButton", true)
+    local function Post(down)
+        local env2 = setmetatable({ self = skull, message = nil, button = "LeftButton", down = down }, { __index = _G })
+        assert(load(POSTS[skull], "post", "t", env2))()
+    end
+    Post(true)
     check(w:IsShown(), "wheel stays open on the press (mark goes on)")
-    assert(load(POSTS[skull], "post", "t", env2))(nil, "LeftButton", false)
+    Post(false)
     check(not w:IsShown(), "wheel closes on the release")
     check(_G.GramMarksWheelClear._attrs.macrotext == "/tm [@target] 0", "Clear button")
 end
 ns.Set("mode", "cycle")
 check(b._attrs.macrotext:find("/tm %[@mouseover,exists%] 8"), "cycle mode: marks your mouseover with /tm")
 check(_G.GramMarksSplash and _G.GramMarksSplash:IsShown(), "splash shows on login")
+check(NoVarargs(), "secure snippets don't use ... (the game rejects it)")
 print("  splash: " .. tostring(_G.GramMarksSplash.mark._text) .. " / " .. tostring(_G.GramMarksSplash.clear._text))
 
 -- run the secure snippet the way the game would (plain Lua here)
