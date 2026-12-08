@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2
+- Fixed: clicking a mark on the wheel did nothing. Wheel buttons now work whether your game acts on the press or the release.
+
 ## 1.1.1
 - Settings menu now credits **CowClassic** (influenced by his UI and addons). Click the line to get his Twitch link (twitch.tv/cowclassic) to copy.
 

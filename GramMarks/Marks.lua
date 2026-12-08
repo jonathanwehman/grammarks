@@ -112,14 +112,20 @@ function ns.BuildMarker()
     local function WheelButton(name, macro, label)
         local b = CreateFrame("Button", name, wheel, "SecureActionButtonTemplate, SecureHandlerBaseTemplate")
         b:SetSize(30, 30)
-        b:RegisterForClicks("AnyUp")
+        -- listen to both press and release: the game uses whichever your
+        -- "cast on key down" setting says, and ignores the other
+        b:RegisterForClicks("AnyUp", "AnyDown")
         b:SetAttribute("type", "macro")
         b:SetAttribute("macrotext", macro)
         ns.Fill(b, { 0.085, 0.088, 0.096 }, 0.95)
         ns.Border(b, { 0, 0, 0 }, 1)
         b:SetScript("OnEnter", function(self) self:SetBorderColor(ns.ACCENT[1], ns.ACCENT[2], ns.ACCENT[3], 1) end)
         b:SetScript("OnLeave", function(self) self:SetBorderColor(0, 0, 0, 1) end)
-        SecureHandlerWrapScript(b, "OnClick", b, "return nil, true", [[ self:GetParent():Hide() ]])
+        -- close the wheel on the release, after the mark has gone on
+        SecureHandlerWrapScript(b, "OnClick", b, "return nil, true", [[
+            local message, button, down = ...
+            if not down then self:GetParent():Hide() end
+        ]])
         return b
     end
     wheel.btns = {}

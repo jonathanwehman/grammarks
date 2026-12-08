@@ -58,6 +58,7 @@ function methods:GetVerticalScroll() return 0 end
 function methods:GetObjectType() return self._kind end
 function methods:SetAlpha(a) self._alpha = a end
 function methods:GetName() return self._name end
+function methods:RegisterForClicks(...) self._clicks = {}; for _, c in ipairs({ ... }) do self._clicks[c] = true end end
 function methods:GetFrameRef(n) return self._attrs["frameref-" .. n] end
 function methods:GetParent() return self._parent end
 function methods:SetPoint(...) self._point = { ... } end

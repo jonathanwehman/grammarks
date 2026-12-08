@@ -19,9 +19,12 @@ do
     check(r ~= false and w:IsShown() and w._point[2] == "$cursor", "wheel opens at the mouse")
     local skull = _G.GramMarksWheel8
     check(skull._attrs.macrotext == "/tm [@target] 8", "Skull button marks your target")
+    check(skull._clicks and skull._clicks.AnyDown and skull._clicks.AnyUp, "wheel buttons listen to press and release")
     local env2 = setmetatable({ self = skull }, { __index = _G })
-    assert(load(POSTS[skull], "post", "t", env2))()
-    check(not w:IsShown(), "wheel closes after you pick")
+    assert(load(POSTS[skull], "post", "t", env2))(nil, "LeftButton", true)
+    check(w:IsShown(), "wheel stays open on the press (mark goes on)")
+    assert(load(POSTS[skull], "post", "t", env2))(nil, "LeftButton", false)
+    check(not w:IsShown(), "wheel closes on the release")
     check(_G.GramMarksWheelClear._attrs.macrotext == "/tm [@target] 0", "Clear button")
 end
 ns.Set("mode", "cycle")
